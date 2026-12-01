@@ -42,17 +42,67 @@ Combines itemized billing and installment tracking for multi-stage treatment pla
 ![Clinic Analytics, Role-Based Access and Audit Trail](assets/f4.jpg)
 Visualizes revenue against chair utilization rates, enforces role permissions across Admins, Dentists, and Receptionists, and records a timestamped system activity audit log.
 
-## 📁 Project Structure
+# 🦷 Smart Dental Clinic Management System
+
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
+![C#](https://img.shields.io/badge/C%23-12.0-239120?style=flat&logo=csharp)
+![Blazor](https://img.shields.io/badge/UI-Blazor%20Web%20App-512BD4?style=flat&logo=blazor)
+![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20SQL%20Server-336791?style=flat&logo=postgresql)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+
+A modern, clinical-grade Dental Clinic Management System built with **C# and .NET** using **Clean Architecture**. Designed to bridge clinical charting, patient safety, and regulatory accountability, it features an **Interactive SVG Odontogram**, a **Risk-Aware Scheduling Engine**, and **Tamper-Evident Compliance Auditing**.
+
+---
+
+## 📌 Table of Contents
+- [Key Features](#-key-features)
+- [Architecture & Project Structure](#-architecture--project-structure)
+- [Tech Stack](#-tech-stack)
+- [Core Domain Model](#-core-domain-model)
+- [Getting Started](#-getting-started)
+- [Running Tests](#-running-tests)
+- [Roadmap](#-roadmap)
+- [Security & Compliance Note](#-security--compliance-note)
+- [Contributing](#-contributing)
+- [License](#-license)
+
+---
+
+## ✨ Key Features
+
+### 1. Interactive SVG Odontogram
+* **Standard Dental Notation:** Supports **FDI World Dental Federation** and **Universal Numbering Systems** (Adult 1–32 / Primary A–T).
+* **Surface-Level Charting:** Clickable SVG surfaces for every tooth (**Mesial, Distal, Occlusal/Incisal, Buccal/Facial, Lingual/Palatal**) plus root and periodontal status.
+* **Color-Coded Clinical States:** Instant visual feedback for Caries, Fillings, Crowns, Implants, Root Canals, and Missing Teeth.
+* **Versioned Chart History:** Time-stamped odontogram snapshots tied to each clinical visit for tracking patient progression.
+
+### 2. Risk-Aware Scheduling Engine
+* **Automated Risk Scoring:** Evaluates medical history flags (e.g., anticoagulants, uncontrolled diabetes, severe allergies, endocarditis risk, dental anxiety) to assign a dynamic `PatientRiskLevel`.
+* **Smart Buffer Injection:** Automatically allocates extra chair time (+15–30 mins) for high-risk or anxious patients.
+* **Clinical Guardrails:** Flags or blocks unsafe scheduling patterns (e.g., late-afternoon extractions for patients on blood thinners).
+* **Pre-Appointment Checklists:** Triggers automated 24–48 hour clinical reminders (e.g., INR verification or prophylactic antibiotics).
+
+### 3. Compliance Auditing & Security
+* **Automated Change Tracking:** Uses an EF Core `SaveChangesInterceptor` to record `EntityName`, `RecordId`, `Action`, `BeforeJson`, `AfterJson`, `UserId`, `IPAddress`, and `TimestampUtc`.
+* **Read-Access Logging:** Tracks who *viewed* sensitive patient records via ASP.NET Core middleware.
+* **Tamper-Evident Audit Trail:** Append-only audit logs with SHA-256 hash chaining to detect unauthorized database modifications.
+* **Role-Based Access Control (RBAC):** Granular permissions for `Admin`, `Dentist`, `Hygienist`, `Receptionist`, and `Auditor`.
+
+---
+
+## 🏗 Architecture & Project Structure
+
+The solution follows **Clean Architecture** principles to decouple clinical business logic from infrastructure and UI frameworks.
 
 ```text
-Dental_Clinic_MS/
-├── assets/
-│   ├── dashboard-preview.png   # Main operations dashboard UI preview
-│   ├── f1.jpg                  # Interactive odontogram & treatment charting preview
-│   ├── f2.jpg                  # Smart scheduler & no-show risk analytics preview
-│   ├── f3.jpg                  # Billing, treatment costing & sterilization audit preview
-│   └── f4.jpg                  # Analytics, RBAC & audit trail preview
-├── DentalDashboardService.cs   # Core models, IDentalClinicRepository, and DentalDashboardService
-├── Program.cs                  # Sample repository and console dashboard runner
-├── README.md                   # Project documentation
-└── Dental_Clinic_MS.csproj      # .NET project file
+SmartDentalClinic/
+├── src/
+│   ├── SmartDental.Domain/           # Entities, Enums (FDI, Surfaces, RiskLevel), Domain Events
+│   ├── SmartDental.Application/      # Use Cases, CQRS/Services, Risk Engine, Interfaces, DTOs
+│   ├── SmartDental.Infrastructure/   # EF Core DbContext, AuditInterceptor, Identity, Hangfire Jobs
+│   └── SmartDental.Web/              # Blazor Web App, Interactive SVG Odontogram, Compliance UI
+├── tests/
+│   ├── SmartDental.UnitTests/        # Risk Engine, Scheduling Rules, Domain Logic (xUnit + Moq)
+│   └── SmartDental.IntegrationTests/ # Audit Trail, EF Core & API Tests (Testcontainers)
+├── docs/                             # ERD diagrams, API specs, and clinical workflow notes
+└── SmartDentalClinic.sln

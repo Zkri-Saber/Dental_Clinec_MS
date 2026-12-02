@@ -1,147 +1,221 @@
 <div align="center">
 
-# 🦷 Smart Dental Clinic Management System (`Dental_Clinec_MS`)
+# 🦷 Smart Dental Clinic Management System
 
-**Hawler Computer Institute — Stage 5** | **12-Week Project Framework**  
-*Interactive Odontogram • Risk-Aware Scheduling • Compliance Auditing • SQLite Persistence*
+**Hawler Computer Institute — Stage 5** · **12-week project framework**
 
-[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
-[![C#](https://img.shields.io/badge/C%23-12.0-239120?style=for-the-badge&logo=csharp)](https://learn.microsoft.com/en-us/dotnet/csharp/)
-[![Database](https://img.shields.io/badge/SQLite-Local%20DB-003B57?style=for-the-badge&logo=sqlite)](https://www.sqlite.org/)
-[![GitHub](https://img.shields.io/badge/GitHub-VS%20Code-181717?style=for-the-badge&logo=github)](https://github.com/Zkri-Saber/Dental_Clinec_MS)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+Interactive odontogram · Risk-aware scheduling · Appointment auditing · SQLite persistence
+
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![C# 12](https://img.shields.io/badge/C%23-12.0-239120)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+[![SQLite](https://img.shields.io/badge/SQLite-Local_DB-003B57?logo=sqlite)](https://www.sqlite.org/)
+[![GitHub repository](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/Zkri-Saber/Dental_Clinec_MS)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 </div>
 
----
+`Dental_Clinec_MS` is a C#/.NET student project for managing dental charts, appointments, and audit records. The proposed architecture separates clinic logic from the user interface and stores records in SQLite (`clinic.db`). The same services can support a console application, a desktop interface (WPF, WinForms, or MAUI), or a web interface (Blazor or ASP.NET Core).
 
-![Dental Clinic Management System Dashboard Preview](assets/dashboard-preview.png)
+## Quick navigation
 
-Welcome to **`Dental_Clinec_MS`**! 👋 This is a modular **C# / .NET** management system built to streamline daily dental clinic operations. It separates core clinical logic from the UI so our team can run services via console, desktop (WPF/WinForms/MAUI), or web (Blazor/ASP.NET Core) backed by a lightweight **SQLite** database (`clinic.db`).
+- [Team ownership](#team-ownership)
+- [Core modules and features](#core-modules-and-features)
+- [Screen and module previews](#screen-and-module-previews)
+- [Architecture and repository structure](#architecture-and-repository-structure)
+- [Database layer](#database-layer)
+- [12-week project roadmap](#12-week-project-roadmap)
+- [Getting started](#getting-started)
+- [Running tests](#running-tests)
+- [Weekly workflow and contributing](#weekly-workflow-and-contributing)
 
----
+## Team ownership
 
-## 📑 Quick Navigation
-- [👥 Team Ownership](#-team-ownership)
-- [✨ Core Modules & Features](#-core-modules--features)
-- [🖥️ Screen & Module Previews](#️-screen--module-previews)
-- [🏗️ Architecture & Repository Structure](#️-architecture--repository-structure)
-- [🗄️ Database Layer (SQLite)](#️-database-layer-sqlite)
-- [🗓️ 12-Week Project Roadmap](#️-12-week-project-roadmap)
-- [🚀 Getting Started](#-getting-started)
-- [🧪 Running Tests](#-running-tests)
-- [🤝 Weekly Workflow & Contributing](#-weekly-workflow--contributing)
+| Member | Module | Responsibilities |
+| --- | --- | --- |
+| Sana | Interactive tooth chart | Tooth selection, clinical findings, chart history, and patient record isolation |
+| Zaytun | Risk-aware scheduling | Bookings, daily schedules, dentist and chair conflicts, and priority rules |
+| Aland | Appointment audit log | Append-only events, successful booking records, and searches by appointment, user, or time |
+| Supervisor | Review and approval | Approve workflows and the schema, verify a fresh clone, track defects, and assess the final release |
 
----
+## Core modules and features
 
-## 👥 Team Ownership
+The following requirements define what the team will demonstrate.
 
-| Member / Role | Module / Focus | Core Responsibilities |
-| :--- | :--- | :--- |
-| 🦷 **Sana** | **Interactive Tooth Chart** | Tooth selection, clinical findings/states, odontogram history, and patient record isolation. |
-| 📅 **Zaytun** | **Risk-Aware Scheduling** | Appointment booking, daily schedule loading/saving, conflict/overlap rules, and priority handling. |
-| 🛡️ **Aland** | **Appointment Audit Log** | Append-only audit events, blocking false success logs on rejected bookings, and querying by ID/actor/time. |
-| 👨‍🏫 **Supervisor** | **Review, QA & Approval** | Workflow & schema sign-off, fresh-clone verification, defect tracking, peer review, and final release approval. |
+### Interactive odontogram · Sana
 
----
+- Select a tooth using FDI or Universal numbering and record the numbering system with the tooth identifier.
+- Record findings and treatment states such as caries, crowns, root canals, missing teeth, and implants.
+- Reload the history for the selected patient and tooth. Cancelling an edit preserves earlier entries.
 
-## ✨ Core Modules & Features
+### Risk-aware scheduling · Zaytun
 
-### 1. 🦷 Interactive Odontogram & Tooth Chart (`DentalClinic.ToothChart` — *Sana*)
-- **Tooth-by-Tooth Charting:** Select teeth (FDI / Universal numbering) and record clinical findings (Caries, Crown, Root Canal, Missing, Implant).
-- **History & Isolation:** Save and reload versioned tooth chart history across restarts with strict patient data isolation.
+- Check dentist and chair availability, detect overlapping appointments, and allow back-to-back visits.
+- Handle cancellations, reload the daily schedule, and apply supervisor-approved priority rules to fictional risk flags such as no-show history.
 
-### 2. 📅 Risk-Aware Scheduling (`DentalClinic.Scheduling` — *Zaytun*)
-- **Smart Conflict Detection:** Evaluates time slots, chair/dentist overlaps, back-to-back visits, and cancellations.
-- **Priority & Risk Rules:** Handles patient priority levels, risk flags (e.g., medical history/no-show risk), and reliable daily schedule persistence.
+### Appointment audit log · Aland
 
-### 3. 🛡️ Compliance & Appointment Audit Log (`DentalClinic.AuditLog` — *Aland*)
-- **Tamper-Evident Tracking:** Records `AuditEventId`, `AppointmentId`, actor, action, outcome, and UTC timestamp for valid state changes.
-- **Strict Integrity:** Guarantees rejected or invalid bookings never create false-positive success entries.
-- **Fast Search:** Query audit trails by `AppointmentId`, user/actor, or time range.
+- Record the audit event ID, appointment ID, actor, action, outcome, and UTC timestamp. Allow searches by appointment, actor, or time range.
+- Record a successful booking and its `AppointmentCreated` entry in the same database transaction. A rejected booking must produce zero successful creation entries.
+- Keep the event history append-only. Tamper detection is a separate design goal that requires a verification mechanism and a test demonstrating detection of an altered record.
 
-### 4. 📊 Clinic Operations & Governance *(Extended Capabilities)*
-- **Operations Dashboard:** Live view of daily appointments, chair occupancy, waiting queues, and daily revenue.
-- **Billing & Sterilization:** Itemized treatment plan costing, installments, and autoclave sterilization cycle logs.
-- **Role-Based Access (RBAC):** Permissions tailored for `Admin`, `Dentist`, and `Receptionist`.
+### Extended capabilities
 
----
+- **Operations dashboard.** Display appointments, chair occupancy, queues, and daily revenue.
+- **Billing and sterilization.** Track treatment costs, installments, and autoclave cycles.
+- **Role-based access.** Define permissions for administrators, dentists, and receptionists.
 
-## 🖥️ Screen & Module Previews
+## Screen and module previews
 
 <details open>
-<summary><b>📊 1. Main Operations Dashboard</b> (Click to expand/collapse)</summary>
-<br>
-<img src="assets/dashboard-preview.png" alt="Main Operations Dashboard" width="100%">
-<p>Tracks daily appointments, chair occupancy, waiting patients, daily revenue, dentist availability, and live activity alerts.</p>
+<summary><strong>Main operations dashboard</strong></summary>
+
+![Dashboard preview showing daily clinic operations](assets/dashboard-preview.png)
+
+Daily appointments, chair occupancy, waiting patients, revenue, dentist availability, and activity alerts.
+
 </details>
 
 <details>
-<summary><b>🦷 2. Interactive Odontogram & Treatment Charting</b> (Click to expand/collapse)</summary>
-<br>
-<img src="assets/f1.jpg" alt="Interactive 3D Dental Odontogram" width="100%">
-<p>Interactive tooth map for charting caries, crowns, root canals, and implants alongside clinical notes and treatment timelines.</p>
+<summary><strong>Interactive odontogram and treatment charting</strong></summary>
+
+![Odontogram and treatment chart preview](assets/f1.jpg)
+
+Tooth selection, findings, clinical notes, and treatment timelines.
+
 </details>
 
 <details>
-<summary><b>📅 3. Smart Appointment Scheduler & Risk Analytics</b> (Click to expand/collapse)</summary>
-<br>
-<img src="assets/f2.jpg" alt="Smart Appointment Scheduler" width="100%">
-<p>Multi-chair weekly schedule grid with automated conflict resolution, no-show risk indicators, and open-slot optimization.</p>
+<summary><strong>Appointment scheduler and risk analytics</strong></summary>
+
+![Appointment scheduler preview](assets/f2.jpg)
+
+Weekly chair schedules, appointment conflicts, no-show indicators, and available slots.
+
 </details>
 
 <details>
-<summary><b>🧾 4. Digital Invoice, Costing & Sterilization Audit</b> (Click to expand/collapse)</summary>
-<br>
-<img src="assets/f3.jpg" alt="Digital Invoice and Sterilization Audit" width="100%">
-<p>Itemized billing and installment tracking paired with autoclave sterilization cycle compliance logs.</p>
+<summary><strong>Invoicing, costing, and sterilization audit</strong></summary>
+
+![Invoice and sterilization audit preview](assets/f3.jpg)
+
+Itemized billing, installments, and autoclave cycle logs.
+
 </details>
 
 <details>
-<summary><b>🔐 5. Clinic Analytics, RBAC & Audit Trail</b> (Click to expand/collapse)</summary>
-<br>
-<img src="assets/f4.jpg" alt="Clinic Analytics and Audit Trail" width="100%">
-<p>Revenue vs. chair utilization charts, role-based access control, and timestamped system activity logs.</p>
+<summary><strong>Clinic analytics, access control, and audit trail</strong></summary>
+
+![Clinic analytics and activity log preview](assets/f4.jpg)
+
+Revenue, chair utilization, role-based permissions, and timestamped activity records.
+
 </details>
 
----
+## Architecture and repository structure
 
-## 🏗️ Architecture & Repository Structure
+The diagram shows the planned application modules and their shared dependencies.
 
 ```mermaid
-flowchart LR
-    UI["🖥️ DentalClinic.App<br/>(UI / CLI / Workflows)"]
-
-    subgraph Modules["🧩 Feature Modules"]
-        TC["🦷 DentalClinic.ToothChart<br/>(Sana)"]
-        SC["📅 DentalClinic.Scheduling<br/>(Zaytun)"]
-        AL["🛡️ DentalClinic.AuditLog<br/>(Aland)"]
+flowchart TD
+    App["DentalClinic.App"]
+    subgraph Modules["Feature modules"]
+        Tooth["DentalClinic.ToothChart"]
+        Schedule["DentalClinic.Scheduling"]
+        Audit["DentalClinic.AuditLog"]
     end
+    Core["DentalClinic.Core"]
+    Data["DentalClinic.Data"]
+    DB[("SQLite · clinic.db")]
+    App --> Tooth
+    App --> Schedule
+    App --> Audit
+    Tooth --> Core
+    Schedule --> Core
+    Audit --> Core
+    Tooth --> Data
+    Schedule --> Data
+    Audit --> Data
+    Data --> DB
+```
 
-    CORE["📦 DentalClinic.Core<br/>(Shared IDs, Models, Contracts)"]
-    DB[("🗄️ DentalClinic.Data<br/>SQLite: clinic.db")]
+Proposed repository layout
 
-    UI --> TC & SC & AL
-    TC & SC & AL --> CORE
-    TC & SC & AL --> DB
-
-    Dental_Clinec_MS/
+```text
+Dental_Clinec_MS/
 ├── .github/
-│   ├── ISSUE_TEMPLATE/         # Feature & defect report templates
+│   ├── ISSUE_TEMPLATE/
 │   └── pull_request_template.md
-├── assets/                     # UI previews (dashboard-preview.png, f1.jpg - f4.jpg)
-├── docs/                       # Architecture, DB schema, workflows & user guides
+├── assets/                      # Dashboard and module previews
+├── docs/                        # Workflows, schema, and user guides
 ├── src/
 │   ├── DentalClinic.sln
-│   ├── DentalClinic.Core/      # Shared IDs, Models, Contracts, OperationResult
-│   ├── DentalClinic.ToothChart/# ToothChartService & state models (Sana)
-│   ├── DentalClinic.Scheduling/# SchedulingService & Conflict/Priority rules (Zaytun)
-│   ├── DentalClinic.AuditLog/  # AuditLogService & AuditTrailQuery (Aland)
-│   ├── DentalClinic.Data/      # ClinicDbContext, SQLite Repositories, Migrations & Seed
-│   └── DentalClinic.App/       # Program.cs & UI Views
+│   ├── DentalClinic.Core/       # Shared IDs, models, and contracts
+│   ├── DentalClinic.ToothChart/  # Tooth chart service and state models
+│   ├── DentalClinic.Scheduling/ # Conflict detection and priority rules
+│   ├── DentalClinic.AuditLog/   # Event recording and queries
+│   ├── DentalClinic.Data/       # SQLite access, migrations, and seed data
+│   └── DentalClinic.App/        # Entry point and user interface
 ├── tests/
-│   └── DentalClinic.Tests/     # Unit & Integration Tests (xUnit)
+│   └── DentalClinic.Tests/      # xUnit unit and integration tests
 ├── data/
-│   └── sample-records.json
+│   └── sample-records.json      # Fictional demonstration records
 ├── .gitignore
 └── README.md
+```
+
+## Database layer
+
+Use SQLite for the project database. Link tooth findings to a patient and a tooth, appointments to their dentist and time interval, and audit events to the appointment they describe. Store the time a user saved a booking separately from the scheduled visit time. Use fictional records in demonstrations and tests.
+
+## 12-week project roadmap
+
+| Week | Team deliverable | Supervisor check |
+| --- | --- | --- |
+| 1 | Document charting, scheduling, and auditing | Review three workflow pull requests |
+| 2 | Agree on shared identifiers, fields, and test cases | Trace one fictional booking through the design |
+| 3 | Build the C# starter, feature screens, and storage | Run the shared application |
+| 4 | Verify setup from a fresh clone on each student’s computer | All three students can launch the app |
+| 5 | Connect tooth selection, booking, and audit creation | Match a saved booking to its event |
+| 6 | Persist and reload chart, schedule, and audit records | Retrieve the records after a restart |
+| 7 | Handle cancellation, conflicts, and priority | Test overlapping and adjacent appointments |
+| 8 | Demonstrate a complete patient visit | Follow one visit across all three modules |
+| 9 | Test edge cases and report reproducible defects | Review expected and actual results |
+| 10 | Fix defects and repeat failed tests | Verify each correction with a peer |
+| 11 | Write user guides and rehearse from a fresh clone | A teammate follows the README independently |
+| 12 | Present and deliver the release | Assess each contribution and the complete workflow |
+
+## Getting started
+
+Install Git and the .NET 8 SDK. Clone the repository and open the folder in VS Code.
+
+```shell
+git clone https://github.com/Zkri-Saber/Dental_Clinec_MS.git
+cd Dental_Clinec_MS
+code .
+```
+
+Once the solution and application project are available in the layout above, run these commands from the repository root.
+
+```shell
+dotnet restore src/DentalClinic.sln
+dotnet build src/DentalClinic.sln
+dotnet run --project src/DentalClinic.App
+```
+
+## Running tests
+
+Once the xUnit project is in place, run it from the repository root.
+
+```shell
+dotnet test tests/DentalClinic.Tests
+```
+
+Include tests for patient isolation, cancelled edits, overlapping visits, adjacent visits, and audit consistency. For example, book a dentist from 09:00 to 09:30. A second booking from 09:15 to 09:45 should be rejected. A booking starting at 09:30 should succeed if the dentist and chair are available.
+
+## Weekly workflow and contributing
+
+1. Claim an issue and describe how a reviewer can verify the result.
+2. Work on the task branch in VS Code. The initial documentation branches are `odontogram-plan` for Sana, `scheduling-plan` for Zaytun, and `audit-plan` for Aland.
+3. Commit the change, push the branch, and open a pull request into `main`. Include the issue number and the steps used to test the change.
+4. Request peer review. Zaytun reviews Sana’s work, Aland reviews Zaytun’s, and Sana reviews Aland’s.
+5. Demonstrate the result to the supervisor and merge the approved pull request.

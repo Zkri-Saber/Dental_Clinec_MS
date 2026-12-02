@@ -124,3 +124,24 @@ flowchart LR
     UI --> TC & SC & AL
     TC & SC & AL --> CORE
     TC & SC & AL --> DB
+
+    Dental_Clinec_MS/
+├── .github/
+│   ├── ISSUE_TEMPLATE/         # Feature & defect report templates
+│   └── pull_request_template.md
+├── assets/                     # UI previews (dashboard-preview.png, f1.jpg - f4.jpg)
+├── docs/                       # Architecture, DB schema, workflows & user guides
+├── src/
+│   ├── DentalClinic.sln
+│   ├── DentalClinic.Core/      # Shared IDs, Models, Contracts, OperationResult
+│   ├── DentalClinic.ToothChart/# ToothChartService & state models (Sana)
+│   ├── DentalClinic.Scheduling/# SchedulingService & Conflict/Priority rules (Zaytun)
+│   ├── DentalClinic.AuditLog/  # AuditLogService & AuditTrailQuery (Aland)
+│   ├── DentalClinic.Data/      # ClinicDbContext, SQLite Repositories, Migrations & Seed
+│   └── DentalClinic.App/       # Program.cs & UI Views
+├── tests/
+│   └── DentalClinic.Tests/     # Unit & Integration Tests (xUnit)
+├── data/
+│   └── sample-records.json
+├── .gitignore
+└── README.md

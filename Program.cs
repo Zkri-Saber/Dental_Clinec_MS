@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -8,11 +9,17 @@ using System.Windows.Forms;
 namespace DentalClinicDashboard;
 
 internal static class Program
+=======
+namespace DentalClinicSystem;
+
+static class Program
+>>>>>>> 67f746b6ae705690530f326b95aad076e0c417dd
 {
     [STAThread]
     static void Main()
     {
         ApplicationConfiguration.Initialize();
+<<<<<<< HEAD
         Application.Run(new DashboardForm());
     }
 }
@@ -1329,5 +1336,8 @@ internal sealed class RevenueChartPanel : Panel
                 10,
                 10);
         }
+=======
+        Application.Run(new Scheduling());
+>>>>>>> 67f746b6ae705690530f326b95aad076e0c417dd
     }
 }

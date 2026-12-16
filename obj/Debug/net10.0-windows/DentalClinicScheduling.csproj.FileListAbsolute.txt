@@ -1,0 +1,15 @@
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicScheduling.exe
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicScheduling.deps.json
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicScheduling.runtimeconfig.json
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicScheduling.dll
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicScheduling.pdb
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.GeneratedMSBuildEditorConfig.editorconfig
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.AssemblyInfoInputs.cache
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.AssemblyInfo.cs
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.csproj.CoreCompileInputs.cache
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.sourcelink.json
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.dll
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\refint\DentalClinicScheduling.dll
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.pdb
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicScheduling.genruntimeconfig.cache
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\ref\DentalClinicScheduling.dll

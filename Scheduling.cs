@@ -9,6 +9,7 @@ public class Patient
 {
     public int Id { get; set; }
     public string FullName { get; set; } = "";
+    public string PatientType { get; set; } = "";
     public string PhoneNumber { get; set; } = "";
     public string Notes { get; set; } = "";
 }
@@ -29,7 +30,6 @@ public class Appointment
     public int Id { get; set; }
     public int PatientId { get; set; }
     public int DentistId { get; set; }
-    public string TreatmentType { get; set; } = "";
     public DateTime Date { get; set; } = DateTime.Today;
     public TimeSpan StartTime { get; set; }
     public TimeSpan EndTime { get; set; }
@@ -58,16 +58,15 @@ public static class SchedulingService
     {
         if (candidate.PatientId <= 0) { error = "Select a patient."; return false; }
         if (candidate.DentistId <= 0) { error = "Select a dentist."; return false; }
+        if (ignore is null && candidate.Date.Date < DateTime.Today)
+        {
+            error = "Appointments cannot be created for past dates.";
+            return false;
+        }
         if (candidate.EndTime <= candidate.StartTime) { error = "End time must be later than start time."; return false; }
 
         Dentist? dentist = store.Dentists.FirstOrDefault(d => d.Id == candidate.DentistId);
         if (dentist is null) { error = "The selected dentist does not exist."; return false; }
-        if (!dentist.Available) { error = $"{dentist.FullName} is currently unavailable."; return false; }
-        if (candidate.StartTime < dentist.StartTime || candidate.EndTime > dentist.EndTime)
-        {
-            error = $"The appointment must be between {dentist.StartTime:hh\\:mm} and {dentist.EndTime:hh\\:mm}.";
-            return false;
-        }
 
         Appointment? conflict = store.Appointments.FirstOrDefault(existing =>
             existing.Id != ignore?.Id &&
@@ -220,16 +219,16 @@ public partial class Scheduling : Form
     private void SeedData()
     {
         for (int i = 1; i <= 12; i++)
-            store.Patients.Add(new Patient { Id = i, FullName = $"Test Patient {i}", PhoneNumber = $"0750-{100000 + i}", Notes = "Fictional test patient" });
+            store.Patients.Add(new Patient { Id = i, FullName = $"Test Patient {i}", PatientType = i % 4 == 0 ? "Tooth Eruption" : "Tooth Decay", PhoneNumber = $"0750-{100000 + i}", Notes = "Fictional test patient" });
 
         store.Dentists.Add(new Dentist { Id = 1, FullName = "Dr. Test Hale", Specialty = "General Dentistry" });
         store.Dentists.Add(new Dentist { Id = 2, FullName = "Dr. Test Roj", Specialty = "Orthodontics", StartTime = new(9, 0, 0), EndTime = new(18, 0, 0) });
         store.Dentists.Add(new Dentist { Id = 3, FullName = "Dr. Test Dana", Specialty = "Oral Surgery" });
 
         DateTime today = DateTime.Today;
-        store.Appointments.Add(new Appointment { Id = 1, PatientId = 1, DentistId = 1, TreatmentType = "Dental Cleaning", Date = today, StartTime = new(9, 0, 0), EndTime = new(9, 45, 0), Priority = AppointmentPriority.Normal, Status = AppointmentStatus.Scheduled });
-        store.Appointments.Add(new Appointment { Id = 2, PatientId = 2, DentistId = 2, TreatmentType = "Root Canal", Date = today, StartTime = new(10, 0, 0), EndTime = new(11, 30, 0), Priority = AppointmentPriority.HighPriority, Status = AppointmentStatus.Scheduled });
-        store.Appointments.Add(new Appointment { Id = 3, PatientId = 3, DentistId = 3, TreatmentType = "Emergency Extraction", Date = today, StartTime = new(11, 0, 0), EndTime = new(11, 30, 0), Priority = AppointmentPriority.Emergency, Status = AppointmentStatus.Scheduled });
+        store.Appointments.Add(new Appointment { Id = 1, PatientId = 1, DentistId = 1, Date = today, StartTime = new(9, 0, 0), EndTime = new(9, 45, 0), Priority = AppointmentPriority.Normal, Status = AppointmentStatus.Scheduled });
+        store.Appointments.Add(new Appointment { Id = 2, PatientId = 2, DentistId = 2, Date = today, StartTime = new(10, 0, 0), EndTime = new(11, 30, 0), Priority = AppointmentPriority.HighPriority, Status = AppointmentStatus.Scheduled });
+        store.Appointments.Add(new Appointment { Id = 3, PatientId = 3, DentistId = 3, Date = today, StartTime = new(11, 0, 0), EndTime = new(11, 30, 0), Priority = AppointmentPriority.Emergency, Status = AppointmentStatus.Scheduled });
     }
 
     private void RefreshAll()
@@ -246,13 +245,14 @@ public partial class Scheduling : Form
     {
         a.Id,
         Patient = PatientName(a.PatientId),
+        PatientType = PatientTypeName(a.PatientId),
         Dentist = DentistName(a.DentistId),
-        a.TreatmentType,
         Date = a.Date.ToString("yyyy-MM-dd"),
         Start = a.StartTime.ToString(@"hh\:mm"),
         End = a.EndTime.ToString(@"hh\:mm"),
         Priority = a.Priority.ToString(),
-        Status = a.Status.ToString()
+        Status = a.Status.ToString(),
+        Notes = a.Notes
     };
 
     private void RefreshSchedule()
@@ -274,41 +274,86 @@ public partial class Scheduling : Form
     }
 
     private string PatientName(int id) => store.Patients.FirstOrDefault(p => p.Id == id)?.FullName ?? "Unknown";
+    private string PatientTypeName(int id) => store.Patients.FirstOrDefault(p => p.Id == id)?.PatientType ?? "";
     private string DentistName(int id) => store.Dentists.FirstOrDefault(d => d.Id == id)?.FullName ?? "Unknown";
 
     private void ShowAppointmentEditor(Appointment? existing)
     {
         using Form editor = Dialog(existing is null ? "New Appointment" : "Edit Appointment", 520, 520);
-        ComboBox patients = Combo(editor, "Patient:", 150, 20, store.Patients.ToList(), "FullName", "Id", existing?.PatientId);
+        string existingPatientName = existing is null
+            ? ""
+            : store.Patients.FirstOrDefault(p => p.Id == existing.PatientId)?.FullName ?? "";
+        string existingPatientType = existing is null
+            ? ""
+            : store.Patients.FirstOrDefault(p => p.Id == existing.PatientId)?.PatientType ?? "";
+        TextBox patients = Input(editor, "Patient:", 150, 20, existingPatientName);
         ComboBox dentists = Combo(editor, "Dentist:", 150, 65, store.Dentists.ToList(), "FullName", "Id", existing?.DentistId);
-        ComboBox treatments = new() { Location = new Point(150, 110), Width = 300, DropDownStyle = ComboBoxStyle.DropDownList };
-        treatments.Items.AddRange(new object[] { "Dental Cleaning", "Root Canal", "Tooth Extraction", "Filling", "Dental Check-up", "Orthodontic Consultation", "Emergency Treatment" });
-        editor.Controls.Add(new Label { Text = "Treatment:", Location = new Point(20, 115), AutoSize = true });
-        if (existing is null) treatments.SelectedIndex = 0; else treatments.SelectedItem = existing.TreatmentType;
 
-        DateTimePicker date = new() { Location = new Point(150, 155), Width = 300, Format = DateTimePickerFormat.Short, Value = existing?.Date ?? DateTime.Today };
-        editor.Controls.AddRange(new Control[] { new Label { Text = "Date:", Location = new Point(20, 160), AutoSize = true }, date });
-        NumericUpDown startHour = Number(editor, "Start Hour:", 150, 200, 0, 23, existing?.StartTime.Hours ?? 9);
-        NumericUpDown startMinute = Number(editor, "Minute:", 270, 200, 0, 59, existing?.StartTime.Minutes ?? 0);
+        DateTimePicker date = new() { Location = new Point(150, 110), Width = 300, Format = DateTimePickerFormat.Short, Value = existing?.Date ?? DateTime.Today };
+        if (existing is null) date.MinDate = DateTime.Today;
+        editor.Controls.AddRange(new Control[] { new Label { Text = "Date:", Location = new Point(20, 115), AutoSize = true }, date });
+        NumericUpDown startHour = Number(editor, "Start Hour:", 150, 155, 0, 23, existing?.StartTime.Hours ?? 9);
+        NumericUpDown startMinute = Number(editor, "Minute:", 270, 155, 0, 59, existing?.StartTime.Minutes ?? 0);
         startMinute.Increment = 15;
-        NumericUpDown duration = Number(editor, "Duration (min):", 150, 245, 15, 240, existing is null ? 30 : (decimal)(existing.EndTime - existing.StartTime).TotalMinutes);
-        ComboBox priority = new() { Location = new Point(150, 290), Width = 300, DropDownStyle = ComboBoxStyle.DropDownList };
+        NumericUpDown duration = Number(editor, "Duration (min):", 150, 200, 15, 240, existing is null ? 30 : (decimal)(existing.EndTime - existing.StartTime).TotalMinutes);
+        ComboBox priority = new() { Location = new Point(150, 245), Width = 300, DropDownStyle = ComboBoxStyle.DropDownList };
         priority.Items.AddRange(Enum.GetNames<AppointmentPriority>());
         priority.SelectedItem = (existing?.Priority ?? AppointmentPriority.Normal).ToString();
-        editor.Controls.AddRange(new Control[] { new Label { Text = "Priority:", Location = new Point(20, 295), AutoSize = true }, priority });
+        editor.Controls.AddRange(new Control[] { new Label { Text = "Priority:", Location = new Point(20, 250), AutoSize = true }, priority });
+
+        ComboBox patientTypes = new()
+        {
+            Location = new Point(150, 290),
+            Width = 300,
+            DropDownStyle = ComboBoxStyle.DropDownList
+        };
+        patientTypes.Items.AddRange(new object[]
+        {
+            "Toothache",
+            "Tooth Decay",
+            "Tooth Eruption",
+            "Missing Tooth",
+            "Dental Gum Disease",
+            "Dental Infection",
+            "Dental Emergency",
+            "Other Dental Condition",
+            "General Dental Check-up"
+        });
+        patientTypes.SelectedItem = patientTypes.Items.Contains(existingPatientType)
+            ? existingPatientType
+            : "General Dental Check-up";
+        editor.Controls.AddRange(new Control[] { new Label { Text = "Patient Type:", Location = new Point(20, 295), AutoSize = true }, patientTypes });
+
         TextBox notes = Input(editor, "Notes:", 150, 335, existing?.Notes ?? "");
         notes.Multiline = true;
-        notes.Height = 70;
-        SaveButton(editor, "Save Appointment", 280, 430);
+        notes.Height = 65;
+        SaveButton(editor, "Save Appointment", 280, 425);
 
         if (editor.ShowDialog(this) != DialogResult.OK) return;
+
+        string patientName = patients.Text.Trim();
+        if (patientName.Length == 0)
+        {
+            MessageBox.Show("Enter a patient name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        Patient? patient = store.Patients.FirstOrDefault(p =>
+            string.Equals(p.FullName, patientName, StringComparison.OrdinalIgnoreCase));
+        int patientId;
+        if (patient is not null)
+        {
+            patientId = patient.Id;
+        }
+        else
+        {
+            patientId = NextId(store.Patients.Select(p => p.Id));
+        }
 
         Appointment candidate = new()
         {
             Id = existing?.Id ?? NextId(store.Appointments.Select(a => a.Id)),
-            PatientId = (int?)patients.SelectedValue ?? 0,
+            PatientId = patientId,
             DentistId = (int?)dentists.SelectedValue ?? 0,
-            TreatmentType = treatments.SelectedItem?.ToString() ?? "",
             Date = date.Value.Date,
             StartTime = new TimeSpan((int)startHour.Value, (int)startMinute.Value, 0),
             EndTime = new TimeSpan((int)startHour.Value, (int)startMinute.Value, 0).Add(TimeSpan.FromMinutes((double)duration.Value)),
@@ -321,6 +366,20 @@ public partial class Scheduling : Form
         {
             MessageBox.Show(error, "Scheduling Conflict", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
+        }
+
+        if (patient is null)
+        {
+            store.Patients.Add(new Patient
+            {
+                Id = patientId,
+                FullName = patientName,
+                PatientType = patientTypes.SelectedItem?.ToString() ?? "General Dental Check-up"
+            });
+        }
+        else
+        {
+            patient.PatientType = patientTypes.SelectedItem?.ToString() ?? "General Dental Check-up";
         }
 
         if (existing is null) store.Appointments.Add(candidate);

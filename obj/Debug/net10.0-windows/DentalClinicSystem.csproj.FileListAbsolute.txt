@@ -1,0 +1,15 @@
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicSystem.exe
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicSystem.deps.json
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicSystem.runtimeconfig.json
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicSystem.dll
+D:\Dental_Clinec_MS\bin\Debug\net10.0-windows\DentalClinicSystem.pdb
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.GeneratedMSBuildEditorConfig.editorconfig
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.AssemblyInfoInputs.cache
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.AssemblyInfo.cs
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.csproj.CoreCompileInputs.cache
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.sourcelink.json
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.dll
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\refint\DentalClinicSystem.dll
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.pdb
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\DentalClinicSystem.genruntimeconfig.cache
+D:\Dental_Clinec_MS\obj\Debug\net10.0-windows\ref\DentalClinicSystem.dll

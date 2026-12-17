@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DentalClinicScheduling")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1be9b72532cc0a3b3ad9801afe16b662f1e880a6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f966abc57bba980c19519d2fca1586c2b62c468f")]
 [assembly: System.Reflection.AssemblyProductAttribute("DentalClinicScheduling")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DentalClinicScheduling")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
